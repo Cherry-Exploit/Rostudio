@@ -1,84 +1,61 @@
 # Rostudio
 
-Rostudio adalah plugin Roblox Studio untuk mempublikasikan dan menyimpan place
-langsung dari toolbar, menggunakan akun Roblox yang sedang login di Roblox Studio.
+Rostudio adalah aplikasi **Android** ringan untuk menulis script Luau di HP dan
+mempublikasikan draft place ke Roblox Open Cloud. Aplikasi memakai komponen UI
+Android bawaan tanpa framework editor berat agar tetap sederhana di perangkat
+berspesifikasi rendah.
 
-![Rostudio release artwork](artwork/rostudio-release-cover.svg)
+![Rostudio mobile app artwork](artwork/rostudio-release-cover.svg)
 
-Unduh paket source dari [GitHub Releases](https://github.com/Cherry-Exploit/Rostudio/releases).
+## Fitur Android MVP
 
-## Fitur MVP
+- Editor Luau layar sentuh dengan draft tersimpan otomatis di perangkat.
+- Template awal untuk obby checkpoint, coin pickup, dan speed pad.
+- Buka dan ekspor file `.lua`.
+- Buat file place XML minimal dengan baseplate dan satu server Script, lalu kirim ke place Roblox
+  yang sudah ada melalui Open Cloud.
+- API key dienkripsi dengan Android Keystore dan dikirim langsung ke Roblox;
+  Rostudio tidak menggunakan server proxy.
+- Mendukung Android 6.0 (API 23) ke atas.
 
-- Membuka dialog publish bawaan Roblox Studio untuk place saat ini.
-- Membuka dialog **Save as** untuk menyimpan place sebagai place baru.
-- Menampilkan jumlah objek yang sedang dipilih di Explorer.
-- Dock widget yang dapat dibuka dan ditutup dari toolbar.
-- Generator script Luau melalui endpoint OpenAI-compatible.
-- Masukkan script hasil AI ke `ServerScriptService`.
-- Audit place untuk jumlah part, mesh, cahaya, particle, dan streaming.
-- Penyimpanan API key lokal melalui Plugin Settings, bukan repository.
+## Batasan MVP
 
-## Generator AI
+Rostudio **bukan salinan penuh Roblox Studio**: belum ada editor 3D drag-and-drop,
+simulator game, LocalScript/ModuleScript editor, kolaborasi, atau dukungan iOS.
+Place yang dibuat MVP ini berisi baseplate sederhana dan satu server Script;
+fitur game tambahan perlu dibuat dengan script Luau. Hasil dan script harus diuji
+serta ditinjau sebelum digunakan.
 
-Rostudio mendukung endpoint API OpenAI-compatible. Konfigurasikan:
+Studio resmi Roblox tidak tersedia untuk Android. Rostudio adalah editor mobile
+terpisah dan tidak menjamin semua game bisa dibuat, dipublikasikan, atau berjalan
+di setiap HP.
 
-- **Endpoint**: contoh `https://api.openai.com/v1/chat/completions`
-- **API key**: disimpan lokal oleh plugin melalui `Plugin:GetSetting`
-- **Model**: contoh `gpt-4o-mini`
+## Build APK
 
-API key tidak pernah ditulis ke repository atau source file. Namun, pengguna
-tetap bertanggung jawab atas key, limit, biaya, dan kebijakan penyedia API.
+Build membutuhkan JDK 17, Android SDK Platform 35, dan Gradle 8.9.
 
-## Batas platform dan performa
-
-- Roblox Studio hanya berjalan di PC/Mac; plugin tidak dapat dipasang ke HP.
-- Game hasil publish dapat dimainkan di HP, tetapi performa HP kentang tidak
-  dapat dijamin oleh plugin.
-- Gunakan audit Rostudio, StreamingEnabled, model sederhana, texture ringan,
-  dan batasi cahaya/particle untuk perangkat rendah.
-- Tidak ada layanan AI bawaan Roblox yang dapat dijamin tersedia; penyedia AI
-  harus dikonfigurasi oleh pengguna.
-
-## Pengembangan lokal
-
-Rostudio menggunakan format project Rojo.
-
-1. Instal [Rojo](https://rojo.space/docs/v7/getting-started/installation/) dan
-   [Visual Studio Code](https://code.visualstudio.com/).
-2. Pasang plugin Rojo dari GitHub atau Marketplace.
-3. Jalankan server Rojo dari folder repository:
-
-   ```bash
-   rojo serve
-   ```
-
-4. Buka Roblox Studio, sambungkan plugin Rojo ke `localhost`, lalu sync project.
-
-Untuk penggunaan tanpa Rojo, buat plugin baru di Roblox Studio, kemudian copy
-isi `src/init.server.lua` ke script `Plugin` dan jalankan.
-
-## Instalasi plugin
-
-1. Buka **Plugins > Manage Plugins** di Roblox Studio.
-2. Klik **Install** dan pilih package/plugin yang telah dipublish ke Marketplace.
-3. Aktifkan toolbar **Rostudio**.
-
-## Publikasi
-
-1. Buka place yang ingin dipublikasikan.
-2. Klik tombol **Rostudio** pada toolbar.
-3. Pilih **Publikasikan place saat ini** atau **Simpan sebagai place baru**.
-4. Selesaikan pilihan place dan izin akun pada dialog Roblox Studio bawaan.
-
-Rostudio hanya membuka dialog publish/simpan milik Roblox Studio. Hak akun,
-kepemilikan place, dan publish permissions tetap dikontrol oleh Roblox.
-
-## Struktur
-
-```text
-Rostudio/
-├── default.project.json
-├── README.md
-└── src/
-    └── init.server.lua
+```bash
+gradle assembleDebug
 ```
+
+APK debug dibuat di `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions
+membangun APK pada push ke branch `main` dan menyimpannya sebagai artifact.
+
+## Publish ke Roblox
+
+1. Buat Open Cloud API key di Creator Hub dengan izin publish untuk experience
+   yang dituju.
+2. Buka Rostudio, tekan **Publish**, lalu isi Universe ID, Place ID, dan API key.
+3. Tinjau script Luau sebelum mengirim; publish akan membuat versi baru pada place
+   yang dipilih.
+
+API key tetap merupakan rahasia akunmu. Jangan bagikan key; gunakan izin minimum
+yang diperlukan dan cabut key dari Creator Hub bila bocor. Rostudio menyimpannya
+terenkripsi di perangkat, tetapi tidak dapat melindungi perangkat yang sudah
+di-root atau dikompromikan.
+
+## Riwayat repository
+
+Rilis `v0.1.0` berisi prototipe plugin desktop awal, bukan aplikasi Android.
+Kode prototipe tersebut masih ada di folder `src/`; aplikasi Android sekarang
+berada di folder `app/`.

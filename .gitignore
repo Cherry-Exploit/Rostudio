@@ -4,3 +4,9 @@
 *.rbxmx
 *.lock
 sourcemap.json
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.jks
