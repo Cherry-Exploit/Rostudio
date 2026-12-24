@@ -9,7 +9,31 @@ langsung dari toolbar, menggunakan akun Roblox yang sedang login di Roblox Studi
 - Membuka dialog **Save as** untuk menyimpan place sebagai place baru.
 - Menampilkan jumlah objek yang sedang dipilih di Explorer.
 - Dock widget yang dapat dibuka dan ditutup dari toolbar.
-- Tidak memerlukan API key atau penyimpanan token OAuth.
+- Generator script Luau melalui endpoint OpenAI-compatible.
+- Masukkan script hasil AI ke `ServerScriptService`.
+- Audit place untuk jumlah part, mesh, cahaya, particle, dan streaming.
+- Penyimpanan API key lokal melalui Plugin Settings, bukan repository.
+
+## Generator AI
+
+Rostudio mendukung endpoint API OpenAI-compatible. Konfigurasikan:
+
+- **Endpoint**: contoh `https://api.openai.com/v1/chat/completions`
+- **API key**: disimpan lokal oleh plugin melalui `Plugin:GetSetting`
+- **Model**: contoh `gpt-4o-mini`
+
+API key tidak pernah ditulis ke repository atau source file. Namun, pengguna
+tetap bertanggung jawab atas key, limit, biaya, dan kebijakan penyedia API.
+
+## Batas platform dan performa
+
+- Roblox Studio hanya berjalan di PC/Mac; plugin tidak dapat dipasang ke HP.
+- Game hasil publish dapat dimainkan di HP, tetapi performa HP kentang tidak
+  dapat dijamin oleh plugin.
+- Gunakan audit Rostudio, StreamingEnabled, model sederhana, texture ringan,
+  dan batasi cahaya/particle untuk perangkat rendah.
+- Tidak ada layanan AI bawaan Roblox yang dapat dijamin tersedia; penyedia AI
+  harus dikonfigurasi oleh pengguna.
 
 ## Pengembangan lokal
 

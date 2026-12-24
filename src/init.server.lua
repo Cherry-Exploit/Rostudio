@@ -1,5 +1,9 @@
 local Selection = game:GetService("Selection")
 local StudioService = game:GetService("StudioService")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local AI = require(script.Parent:WaitForChild("RostudioAI"))
+local PlaceAudit = require(script.Parent:WaitForChild("PlaceAudit"))
 
 local TOOLBAR_NAME = "Rostudio"
 local TITLE = "Rostudio"
@@ -16,9 +20,9 @@ local widgetInfo = DockWidgetPluginGuiInfo.new(
 	true,
 	false,
 	420,
-	520,
+	700,
 	320,
-	420
+	620
 )
 
 local widget = plugin:CreateDockWidgetPluginGui("RostudioMainWidget", widgetInfo)
@@ -117,6 +121,39 @@ local function makeButton(name, text, layoutOrder)
 	return button
 end
 
+local function makeTextBox(name, placeholder, text, layoutOrder, isMultiline)
+	local box = Instance.new("TextBox")
+	box.Name = name
+	box.LayoutOrder = layoutOrder
+	box.Size = isMultiline and UDim2.new(1, 0, 0, 92) or UDim2.new(1, 0, 0, 38)
+	box.BackgroundColor3 = Color3.fromRGB(32, 32, 38)
+	box.BorderSizePixel = 0
+	box.ClearTextOnFocus = false
+	box.MultiLine = isMultiline or false
+	box.TextWrapped = isMultiline or false
+	box.TextXAlignment = Enum.TextXAlignment.Left
+	box.TextYAlignment = isMultiline and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center
+	box.Font = Enum.Font.Code
+	box.Text = text
+	box.PlaceholderText = placeholder
+	box.TextSize = 12
+	box.TextColor3 = Color3.fromRGB(235, 235, 240)
+	box.Parent = root
+
+	local padding = Instance.new("UIPadding")
+	padding.PaddingTop = UDim.new(0, isMultiline and 8 or 0)
+	padding.PaddingBottom = UDim.new(0, isMultiline and 8 or 0)
+	padding.PaddingLeft = UDim.new(0, 10)
+	padding.PaddingRight = UDim.new(0, 10)
+	padding.Parent = box
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = box
+
+	return box
+end
+
 local publishButton = makeButton("Publish", "Publikasikan place saat ini", 4)
 local saveButton = makeButton("SaveAs", "Simpan sebagai place baru", 5)
 saveButton.BackgroundColor3 = Color3.fromRGB(46, 46, 54)
@@ -132,6 +169,43 @@ selectionLabel.TextColor3 = Color3.fromRGB(180, 180, 188)
 selectionLabel.TextXAlignment = Enum.TextXAlignment.Left
 selectionLabel.Text = "0 objek dipilih"
 selectionLabel.Parent = root
+
+local endpoint = makeTextBox(
+	"Endpoint",
+	"https://api.openai.com/v1/chat/completions",
+	plugin:GetSetting("RostudioAIEndpoint") or "https://api.openai.com/v1/chat/completions",
+	7,
+	false
+)
+local model = makeTextBox(
+	"Model",
+	"Model, misalnya gpt-4o-mini",
+	plugin:GetSetting("RostudioAIModel") or "gpt-4o-mini",
+	8,
+	false
+)
+local apiKey = makeTextBox(
+	"APIKey",
+	"API key disimpan lokal di plugin",
+	plugin:GetSetting("RostudioAIKey") or "",
+	9,
+	false
+)
+apiKey.TextTransparency = 0
+
+local prompt = makeTextBox(
+	"AIPrompt",
+	"Contoh: buat Script yang memberi checkpoint saat pemain menyentuh bagian...",
+	"",
+	10,
+	true
+)
+
+local generateButton = makeButton("GenerateAI", "Generate Script dengan AI", 11)
+local insertButton = makeButton("InsertAI", "Masukkan hasil ke ServerScriptService", 12)
+insertButton.BackgroundColor3 = Color3.fromRGB(46, 46, 54)
+local auditButton = makeButton("AuditPlace", "Audit place untuk perangkat rendah", 13)
+auditButton.BackgroundColor3 = Color3.fromRGB(46, 46, 54)
 
 local function setStatus(message)
 	status.Text = message
@@ -161,6 +235,66 @@ saveButton.Activated:Connect(function()
 	else
 		setStatus("Tidak dapat membuka dialog: " .. tostring(message))
 	end
+end)
+
+local generatedScript = nil
+
+endpoint.FocusLost:Connect(function()
+	plugin:SetSetting("RostudioAIEndpoint", endpoint.Text)
+end)
+
+model.FocusLost:Connect(function()
+	plugin:SetSetting("RostudioAIModel", model.Text)
+end)
+
+apiKey.FocusLost:Connect(function()
+	plugin:SetSetting("RostudioAIKey", apiKey.Text)
+end)
+
+generateButton.Activated:Connect(function()
+	generateButton.Active = false
+	setStatus("Mengirim prompt ke penyedia AI...")
+
+	task.spawn(function()
+		local result, errorMessage = AI.Generate(prompt.Text, {
+			endpoint = endpoint.Text,
+			model = model.Text,
+			apiKey = apiKey.Text,
+		})
+
+		if not result then
+			generatedScript = nil
+			setStatus(errorMessage)
+		else
+			generatedScript = result
+			setStatus("Script berhasil dibuat. Tinjau sebelum dimasukkan.")
+			prompt.Text = result
+		end
+
+		generateButton.Active = true
+	end)
+end)
+
+insertButton.Activated:Connect(function()
+	if not generatedScript or generatedScript:match("^%s*$") then
+		setStatus("Belum ada hasil AI. Generate script terlebih dahulu.")
+		return
+	end
+
+	local scriptInstance = Instance.new("Script")
+	scriptInstance.Name = "RostudioGenerated"
+	scriptInstance.Source = generatedScript
+	scriptInstance.Parent = ServerScriptService
+	Selection:Set({ scriptInstance })
+	setStatus("Script dimasukkan ke ServerScriptService.")
+end)
+
+auditButton.Activated:Connect(function()
+	local counts, warnings = PlaceAudit.Run()
+	status.Text = table.concat({
+		string.format("Audit: %d Parts, %d Mesh, %d Cahaya", counts.parts, counts.meshes, counts.lights),
+		table.concat(warnings, "\n"),
+	}, "\n")
 end)
 
 Selection.SelectionChanged:Connect(function()
