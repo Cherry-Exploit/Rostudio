@@ -3,6 +3,10 @@
 Rostudio adalah plugin Roblox Studio untuk mempublikasikan dan menyimpan place
 langsung dari toolbar, menggunakan akun Roblox yang sedang login di Roblox Studio.
 
+![Rostudio release artwork](artwork/rostudio-release-cover.svg)
+
+Unduh paket source dari [GitHub Releases](https://github.com/Cherry-Exploit/Rostudio/releases).
+
 ## Fitur MVP
 
 - Membuka dialog publish bawaan Roblox Studio untuk place saat ini.
