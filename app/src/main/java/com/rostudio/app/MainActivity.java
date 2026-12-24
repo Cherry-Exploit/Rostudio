@@ -413,6 +413,10 @@ public final class MainActivity extends Activity {
         return true;
     }
 
+    private void setStatus(String message) {
+        status.setText(message);
+    }
+
     private void saveScript() {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
