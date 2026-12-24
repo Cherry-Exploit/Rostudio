@@ -1,0 +1,12 @@
+{
+  "name": "Rostudio",
+  "tree": {
+    "$className": "DataModel",
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "RostudioPlugin": {
+        "$path": "src"
+      }
+    }
+  }
+}
